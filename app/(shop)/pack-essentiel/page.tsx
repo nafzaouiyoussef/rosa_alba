@@ -8,6 +8,7 @@ import { essentialPct, essentialProducts, giftProduct } from "@/lib/offers";
 import BundleOrderBox from "@/components/BundleOrderBox";
 import ProductImage from "@/components/ProductImage";
 import FaqList from "@/components/FaqList";
+import ProductVideo from "@/components/ProductVideo";
 import Reviews from "@/components/Reviews";
 
 export const metadata: Metadata = {
@@ -83,6 +84,8 @@ export default async function EssentialPackPage() {
           <div><BundleOrderBox kind="essential" products={products} settings={settings} /></div>
         </div>
       </section>
+
+      <ProductVideo lang={lang} />
 
       <Reviews reviews={reviews} lang={lang} />
 

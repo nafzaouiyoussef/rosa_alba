@@ -11,6 +11,7 @@ const nextConfig = {
   compress: true,
   async headers() {
     return [
+      { source: "/videos/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       { source: "/products/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       { source: "/(logo.png|logo.svg|og.jpg)", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] }
     ];

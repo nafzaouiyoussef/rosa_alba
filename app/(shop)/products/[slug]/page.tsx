@@ -10,6 +10,7 @@ import ProductOrderBox from "@/components/ProductOrderBox";
 import StickyOrderBar from "@/components/StickyOrderBar";
 import ViewContentTracker from "@/components/ViewContentTracker";
 import FaqList from "@/components/FaqList";
+import ProductVideo from "@/components/ProductVideo";
 import Reviews from "@/components/Reviews";
 import ProductCard from "@/components/ProductCard";
 import Stars from "@/components/Stars";
@@ -164,6 +165,8 @@ export default async function ProductPage({ params }: { params: { slug: string }
           </div>
         </div>
       </div>
+
+      <ProductVideo slug={product.slug} lang={lang} />
 
       <div id="avis" className="scroll-mt-24">
         <Reviews reviews={reviews} lang={lang} />

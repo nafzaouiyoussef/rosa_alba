@@ -8,6 +8,7 @@ import ProductImage from "@/components/ProductImage";
 import FaqList from "@/components/FaqList";
 import Reviews from "@/components/Reviews";
 import BundleTeaser from "@/components/BundleTeaser";
+import ProductVideo from "@/components/ProductVideo";
 import { faqLd, organizationLd } from "@/lib/seo";
 
 export default async function Home() {
@@ -151,6 +152,8 @@ export default async function Home() {
           <div className="mt-8 space-y-4"><BundleTeaser products={products} settings={settings} lang={lang} /><BundleTeaser kind="essential" products={products} settings={settings} lang={lang} /></div>
         </div>
       </section>
+
+      <ProductVideo lang={lang} />
 
       {/* ROUTINE / PHOTO STRIP */}
       <section className="section">
