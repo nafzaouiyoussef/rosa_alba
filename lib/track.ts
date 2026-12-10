@@ -24,9 +24,20 @@ function safe(fn: () => void) {
   }
 }
 
+/** The pixel script loads after the page, so early events wait for it (up to 5 s). */
+function meta(...args: any[]) {
+  if (window.fbq) return window.fbq(...args);
+  let tries = 0;
+  const timer = setInterval(() => {
+    if (!window.fbq && ++tries < 50) return;
+    clearInterval(timer);
+    window.fbq?.(...args);
+  }, 100);
+}
+
 export function trackViewContent(item: { id: string; name: string; price: number }) {
   safe(() => {
-    window.fbq?.("track", "ViewContent", {
+    meta("track", "ViewContent", {
       content_ids: [item.id],
       content_name: item.name,
       content_type: "product",
@@ -106,7 +117,7 @@ export function trackPurchase(orderNumber: string, items: Item[], value: number)
     /* ignore */
   }
   safe(() => {
-    window.fbq?.(
+    meta(
       "track",
       "Purchase",
       {
