@@ -10,7 +10,6 @@ import ProductOrderBox from "@/components/ProductOrderBox";
 import StickyOrderBar from "@/components/StickyOrderBar";
 import ViewContentTracker from "@/components/ViewContentTracker";
 import FaqList from "@/components/FaqList";
-import ProductVideo from "@/components/ProductVideo";
 import Reviews from "@/components/Reviews";
 import LangToggle from "@/components/LangToggle";
 import BundleTeaser from "@/components/BundleTeaser";
@@ -114,8 +113,6 @@ export default async function LandingPage({
           </div>
         </div>
       </section>
-
-      <ProductVideo slug={product.slug} lang={lang} />
 
       {/* BENEFITS */}
       <section className="section">
