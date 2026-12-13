@@ -6,6 +6,7 @@ import { getLang } from "@/lib/lang";
 import { fmt, lineTotal } from "@/lib/pricing";
 import { pick, tr } from "@/lib/tr";
 import { waLink } from "@/lib/wa";
+import { PICKUP } from "@/lib/pickup";
 import PurchaseTracker from "@/components/PurchaseTracker";
 import UpsellCard from "@/components/UpsellCard";
 
@@ -18,6 +19,7 @@ export default async function ThankYou({ params, searchParams }: { params: { num
   if (!order || !searchParams.t || order.upsell_token !== searchParams.t) notFound();
 
   const settings = await getSettings();
+  const pickup = order.city === PICKUP.orderCity;
   const products = await getProducts();
   const inOrder = new Set(order.items.map((i) => i.product_id));
   const hasUpsell = order.items.some((i) => i.upsell);
@@ -54,8 +56,10 @@ export default async function ThankYou({ params, searchParams }: { params: { num
         <h2 className="font-semibold">{tr(lang, "Et maintenant ?", "ماذا بعد؟")}</h2>
         <ol className="mt-3 space-y-3 text-sm text-ink/75">
           <li className="flex gap-3"><span className="font-bold text-brand-600">1.</span>{tr(lang, `Notre équipe vous appelle au ${order.phone} pour confirmer.`, `سيتصل بك فريقنا على الرقم ${order.phone} لتأكيد الطلب.`)}</li>
-          <li className="flex gap-3"><span className="font-bold text-brand-600">2.</span>{tr(lang, `Livraison gratuite à ${order.city} en ${settings.delivery_days}.`, `توصيل مجاني إلى ${order.city} خلال ${settings.delivery_days}.`)}</li>
-          <li className="flex gap-3"><span className="font-bold text-brand-600">3.</span>{tr(lang, "Vous payez en espèces à la réception.", "تدفعين نقداً عند الاستلام.")}</li>
+          <li className="flex gap-3"><span className="font-bold text-brand-600">2.</span>{pickup
+            ? tr(lang, `Récupérez votre commande au centre : ${PICKUP.address}. ${PICKUP.hoursFr}.`, `استلمي طلبك من المركز: ${PICKUP.address}. ${PICKUP.hoursAr}.`)
+            : tr(lang, `Livraison gratuite à ${order.city} en ${settings.delivery_days}.`, `توصيل مجاني إلى ${order.city} خلال ${settings.delivery_days}.`)}</li>
+          <li className="flex gap-3"><span className="font-bold text-brand-600">3.</span>{pickup ? tr(lang, "Vous payez au centre.", "تدفعين في المركز.") : tr(lang, "Vous payez en espèces à la réception.", "تدفعين نقداً عند الاستلام.")}</li>
         </ol>
         <p className="mt-4 rounded-xl bg-brand-50 p-3 text-sm">
           {tr(lang, "📞 Merci de répondre à notre appel : sans confirmation, la commande ne peut pas partir.", "📞 المرجو الرد على مكالمتنا: بدون تأكيد لا يمكن إرسال الطلب.")}
@@ -80,14 +84,14 @@ export default async function ThankYou({ params, searchParams }: { params: { num
         </ul>
         <div className="mt-3 flex justify-between border-t border-ink/10 pt-3 text-sm">
           <span>{tr(lang, "Livraison", "التوصيل")}</span>
-          <span className="font-semibold text-brand-700">{Number(order.shipping) > 0 ? fmt(Number(order.shipping), lang) : tr(lang, "GRATUITE", "مجاني")}</span>
+          <span className="font-semibold text-brand-700">{pickup ? tr(lang, "Retrait au centre", "الاستلام من المركز") : Number(order.shipping) > 0 ? fmt(Number(order.shipping), lang) : tr(lang, "GRATUITE", "مجاني")}</span>
         </div>
         <div className="mt-2 flex justify-between text-lg font-bold">
-          <span>{tr(lang, "À payer à la livraison", "المبلغ عند الاستلام")}</span>
+          <span>{pickup ? tr(lang, "À payer au centre", "المبلغ في المركز") : tr(lang, "À payer à la livraison", "المبلغ عند الاستلام")}</span>
           <span>{fmt(Number(order.total), lang)}</span>
         </div>
         <div className="mt-3 text-xs text-ink/55">
-          {order.customer_name} · {order.address}, {order.city}
+          {order.customer_name} · {pickup ? order.city : `${order.address}, ${order.city}`}
         </div>
       </div>
 

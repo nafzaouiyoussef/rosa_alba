@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CITIES, normalizePhone } from "@/lib/cities";
 import { tr } from "@/lib/tr";
 import { fmt } from "@/lib/pricing";
+import { PICKUP, pickupPrice } from "@/lib/pickup";
 import { trackInitiateCheckout } from "@/lib/track";
 import { readUtm } from "./UtmCapture";
 import { useLang } from "./Providers";
@@ -24,6 +25,9 @@ export default function OrderForm({ items, total, shipping, onSuccess, ctaLabel,
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const started = useRef(false);
+  const [delivery, setDelivery] = useState<"home" | "pickup">("home");
+  const pickup = delivery === "pickup";
+  const due = pickup ? pickupPrice(total) : total + shipping;
 
   const onFirstTouch = () => {
     if (started.current || !items.length) return;
@@ -51,8 +55,8 @@ export default function OrderForm({ items, total, shipping, onSuccess, ctaLabel,
       return setError(
         tr(lang, "Numéro invalide. Exemple : 06 12 34 56 78", "رقم الهاتف غير صحيح. مثال: 06 12 34 56 78")
       );
-    if (!city) return setError(tr(lang, "Veuillez choisir votre ville.", "المرجو اختيار المدينة."));
-    if (address.length < 6) return setError(tr(lang, "Veuillez saisir votre adresse.", "المرجو إدخال العنوان."));
+    if (!pickup && !city) return setError(tr(lang, "Veuillez choisir votre ville.", "المرجو اختيار المدينة."));
+    if (!pickup && address.length < 6) return setError(tr(lang, "Veuillez saisir votre adresse.", "المرجو إدخال العنوان."));
 
     setBusy(true);
     try {
@@ -62,6 +66,7 @@ export default function OrderForm({ items, total, shipping, onSuccess, ctaLabel,
         body: JSON.stringify({
           items: items.map((i) => ({ product_id: i.product_id, qty: i.qty })),
           bundle: bundle === "essential" ? "essential" : bundle === true,
+          delivery,
           name,
           phone,
           city,
@@ -97,19 +102,51 @@ export default function OrderForm({ items, total, shipping, onSuccess, ctaLabel,
         <label className="label" htmlFor="phone">{tr(lang, "Téléphone (WhatsApp)", "رقم الهاتف (واتساب)")}</label>
         <input id="phone" name="phone" type="tel" inputMode="tel" dir="ltr" className="input text-start" autoComplete="tel" placeholder="06 12 34 56 78" />
       </div>
-      <div>
-        <label className="label" htmlFor="city">{tr(lang, "Ville", "المدينة")}</label>
-        <select id="city" name="city" className="input" defaultValue="">
-          <option value="" disabled>{tr(lang, "Choisir votre ville", "اختاري مدينتك")}</option>
-          {CITIES.map((c) => (
-            <option key={c} value={c}>{c}</option>
+      <fieldset>
+        <legend className="label">{tr(lang, "Réception", "طريقة الاستلام")}</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {(["home", "pickup"] as const).map((v) => (
+            <label key={v} className={`cursor-pointer rounded-2xl border p-3 text-sm ${delivery === v ? "border-brand-500 bg-brand-50" : "border-ink/15"}`}>
+              <input type="radio" name="delivery" value={v} checked={delivery === v} onChange={() => setDelivery(v)} className="sr-only" />
+              <span className="block font-semibold">
+                {v === "home" ? tr(lang, "Livraison à domicile", "التوصيل للمنزل") : tr(lang, "Retrait au centre (Marrakech)", "الاستلام من المركز (مراكش)")}
+              </span>
+              <span className="block text-xs text-brand-700">
+                {v === "pickup"
+                  ? tr(lang, `-${PICKUP.discountPct}% sur votre commande`, `خصم ${PICKUP.discountPct}% على طلبك`)
+                  : shipping > 0
+                    ? fmt(shipping, lang)
+                    : tr(lang, "Gratuite", "مجاني")}
+              </span>
+            </label>
           ))}
-        </select>
-      </div>
-      <div>
-        <label className="label" htmlFor="address">{tr(lang, "Adresse complète", "العنوان الكامل")}</label>
-        <textarea id="address" name="address" rows={2} className="input" autoComplete="street-address" placeholder={tr(lang, "Quartier, rue, n° d'immeuble…", "الحي، الشارع، رقم العمارة…")} />
-      </div>
+        </div>
+      </fieldset>
+      {pickup ? (
+        <div className="rounded-2xl border border-brand-200 p-3 text-sm text-ink/75">
+          <p className="font-semibold">Rosa Alba Beauty</p>
+          <p dir="ltr" className="text-start">{PICKUP.address}</p>
+          <p>{tr(lang, PICKUP.hoursFr, PICKUP.hoursAr)}</p>
+          <p className="mt-1">{tr(lang, "Attendez notre appel avant de passer.", "انتظري مكالمتنا قبل الحضور.")}</p>
+        </div>
+      ) : (
+        <>
+        <div>
+          <label className="label" htmlFor="city">{tr(lang, "Ville", "المدينة")}</label>
+          <select id="city" name="city" className="input" defaultValue="">
+            <option value="" disabled>{tr(lang, "Choisir votre ville", "اختاري مدينتك")}</option>
+            {CITIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="address">{tr(lang, "Adresse complète", "العنوان الكامل")}</label>
+          <textarea id="address" name="address" rows={2} className="input" autoComplete="street-address" placeholder={tr(lang, "Quartier, rue, n° d'immeuble…", "الحي، الشارع، رقم العمارة…")} />
+        </div>
+        </>
+      )}
+
       <details className="text-sm">
         <summary className="cursor-pointer text-ink/60">{tr(lang, "Ajouter une note (optionnel)", "إضافة ملاحظة (اختياري)")}</summary>
         <textarea name="notes" rows={2} className="input mt-2" />
@@ -120,13 +157,19 @@ export default function OrderForm({ items, total, shipping, onSuccess, ctaLabel,
 
       <div className="rounded-2xl bg-brand-50 p-4 text-sm">
         <div className="flex justify-between"><span>{tr(lang, "Sous-total", "المجموع")}</span><span>{fmt(total, lang)}</span></div>
+        {pickup && (
+          <div className="mt-1 flex justify-between text-brand-700">
+            <span>{tr(lang, `Remise retrait au centre (-${PICKUP.discountPct}%)`, `خصم الاستلام من المركز (-${PICKUP.discountPct}%)`)}</span>
+            <span dir="ltr">-{fmt(total - pickupPrice(total), lang)}</span>
+          </div>
+        )}
         <div className="mt-1 flex justify-between">
           <span>{tr(lang, "Livraison", "التوصيل")}</span>
-          <span className="font-semibold text-brand-700">{shipping > 0 ? fmt(shipping, lang) : tr(lang, "GRATUITE", "مجاني")}</span>
+          <span className="font-semibold text-brand-700">{pickup ? tr(lang, "Retrait au centre", "الاستلام من المركز") : shipping > 0 ? fmt(shipping, lang) : tr(lang, "GRATUITE", "مجاني")}</span>
         </div>
         <div className="mt-2 flex justify-between border-t border-brand-200 pt-2 text-base font-bold">
-          <span>{tr(lang, "Total à payer à la livraison", "المبلغ عند الاستلام")}</span>
-          <span>{fmt(total + shipping, lang)}</span>
+          <span>{pickup ? tr(lang, "Total à payer au centre", "المبلغ عند الاستلام من المركز") : tr(lang, "Total à payer à la livraison", "المبلغ عند الاستلام")}</span>
+          <span>{fmt(due, lang)}</span>
         </div>
       </div>
 
@@ -135,7 +178,9 @@ export default function OrderForm({ items, total, shipping, onSuccess, ctaLabel,
       <button type="submit" disabled={busy || !items.length} className="btn-primary w-full text-base">
         {busy
           ? tr(lang, "Envoi en cours…", "جاري الإرسال…")
-          : ctaLabel || tr(lang, "Commander — Paiement à la livraison", "اطلبي الآن — الدفع عند الاستلام")}
+          : pickup
+            ? tr(lang, "Réserver — Paiement au centre", "احجزي الآن — الدفع في المركز")
+            : ctaLabel || tr(lang, "Commander — Paiement à la livraison", "اطلبي الآن — الدفع عند الاستلام")}
       </button>
       <p className="text-center text-xs text-ink/55">
         {tr(lang, "🔒 Aucun paiement en ligne. Nous vous appelons pour confirmer.", "🔒 لا يوجد دفع عبر الإنترنت. سنتصل بك لتأكيد الطلب.")}

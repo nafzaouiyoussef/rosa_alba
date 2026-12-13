@@ -6,6 +6,7 @@ import { normalizePhone } from "@/lib/cities";
 import type { OrderItem } from "@/lib/types";
 import { notifyNewOrder } from "@/lib/notify";
 import { ESSENTIAL_SLUGS, giftProduct } from "@/lib/offers";
+import { PICKUP, discountLines } from "@/lib/pickup";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +28,9 @@ export async function POST(req: Request) {
   const lang = body.lang === "ar" ? "ar" : "fr";
   const name = String(body.name || "").trim().slice(0, 120);
   const phone = normalizePhone(String(body.phone || ""));
-  const city = String(body.city || "").trim().slice(0, 80);
-  const address = String(body.address || "").trim().slice(0, 300);
+  const pickup = body.delivery === "pickup";
+  const city = pickup ? PICKUP.orderCity : String(body.city || "").trim().slice(0, 80);
+  const address = pickup ? PICKUP.address : String(body.address || "").trim().slice(0, 300);
   const notes = String(body.notes || "").trim().slice(0, 500);
   const source = String(body.source || "").slice(0, 200);
 
@@ -72,7 +74,7 @@ export async function POST(req: Request) {
   if (!wanted.size) return bad(lang === "ar" ? "السلة فارغة." : "Panier vide.");
 
   const products = await getProductsByIds([...wanted.keys()]);
-  const items: OrderItem[] = [];
+  let items: OrderItem[] = [];
   for (const [id, qty] of wanted) {
     const p = products.find((x) => x.id === id);
     if (!p || !p.is_active) return bad(lang === "ar" ? "منتج غير متوفر." : "Produit indisponible.");
@@ -94,8 +96,9 @@ export async function POST(req: Request) {
     });
   }
 
+  if (pickup) items = discountLines(items);
   const subtotal = items.reduce((s, i) => s + i.line_total, 0);
-  const shipping = Number(settings.shipping_fee) || 0;
+  const shipping = pickup ? 0 : Number(settings.shipping_fee) || 0;
   const total = subtotal + shipping;
 
   // duplicate guard: same phone + same total in the last 3 minutes → reuse the order
