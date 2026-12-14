@@ -30,7 +30,7 @@ export default async function RoutinePage() {
 
   const steps = [
     tr(lang, "Matin & soir : sérum anti-âge", "صباحاً ومساءً: السيروم"),
-    tr(lang, "Le soir : crème de nuit", "مساءً: كريم الليل"),
+    ...(products.some((p) => p.slug === "creme-de-nuit-anti-age" && p.stock > 0) ? [tr(lang, "Le soir : crème de nuit", "مساءً: كريم الليل")] : []),
     tr(lang, "1–2 fois/semaine : gommage puis masque", "مرة إلى مرتين أسبوعياً: المقشر ثم الماسك"),
     tr(lang, "Corps : huile sèche Moukhalat", "للجسم: زيت Moukhalat الجاف")
   ];

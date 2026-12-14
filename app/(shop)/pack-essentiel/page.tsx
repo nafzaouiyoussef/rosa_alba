@@ -4,7 +4,7 @@ import { getProducts, getReviews, getSettings } from "@/lib/data";
 import { getLang } from "@/lib/lang";
 import { pick, tr } from "@/lib/tr";
 import { faqs } from "@/lib/content";
-import { essentialPct, essentialProducts, giftProduct } from "@/lib/offers";
+import { SUBSTITUTE_SLUG, essentialPct, essentialProducts, giftProduct } from "@/lib/offers";
 import BundleOrderBox from "@/components/BundleOrderBox";
 import ProductImage from "@/components/ProductImage";
 import FaqList from "@/components/FaqList";
@@ -12,7 +12,7 @@ import Reviews from "@/components/Reviews";
 
 export const metadata: Metadata = {
   title: "Pack Essentiel Rosa Alba",
-  description: "Sérum, crème de nuit et masque Rosa Alba en pack, avec remise et un gel gommage offert. Livraison gratuite au Maroc, paiement à la livraison.",
+  description: "Les soins Rosa Alba essentiels en pack, avec remise et un gel gommage offert. Livraison gratuite au Maroc, paiement à la livraison.",
   alternates: { canonical: "/pack-essentiel" },
   openGraph: { title: "Pack Essentiel Rosa Alba", description: "3 soins en pack avec remise et un gommage offert.", images: ["/og.jpg"] }
 };
@@ -32,9 +32,13 @@ export default async function EssentialPackPage() {
     );
   }
 
+  const swapped = list.some((p) => p.slug === SUBSTITUTE_SLUG);
+
   const steps = [
     tr(lang, "Matin & soir : sérum anti-âge", "صباحاً ومساءً: السيروم"),
-    tr(lang, "Le soir : crème de nuit", "مساءً: كريم الليل"),
+    swapped
+      ? tr(lang, "Après la douche : huile sèche sur le corps", "بعد الدوش: الزيت الجاف على الجسم")
+      : tr(lang, "Le soir : crème de nuit", "مساءً: كريم الليل"),
     tr(lang, "1–2 fois/semaine : masque éclat rose", "مرة إلى مرتين أسبوعياً: ماسك Éclat Rose")
   ];
 
@@ -48,11 +52,17 @@ export default async function EssentialPackPage() {
             </span>
             <h1 className="h-display mt-4">{tr(lang, "Le Pack Essentiel Rosa Alba", "باقة Rosa Alba الأساسية")}</h1>
             <p className="mt-4 max-w-lg text-lg text-ink/70">
-              {tr(
-                lang,
-                "Sérum, crème de nuit et masque : l'essentiel d'une routine éclat, avec un gel gommage offert. Livraison gratuite, paiement à la réception.",
-                "سيروم وكريم ليلي وماسك: أساس روتين النضارة، مع مقشر الوجه هدية. توصيل مجاني والدفع عند الاستلام."
-              )}
+              {swapped
+                ? tr(
+                    lang,
+                    "Sérum, masque et huile sèche : le visage et le corps, avec un gel gommage offert. Livraison gratuite, paiement à la réception.",
+                    "سيروم وماسك وزيت جاف: للوجه والجسم، مع مقشر الوجه هدية. توصيل مجاني والدفع عند الاستلام."
+                  )
+                : tr(
+                    lang,
+                    "Sérum, crème de nuit et masque : l'essentiel d'une routine éclat, avec un gel gommage offert. Livraison gratuite, paiement à la réception.",
+                    "سيروم وكريم ليلي وماسك: أساس روتين النضارة، مع مقشر الوجه هدية. توصيل مجاني والدفع عند الاستلام."
+                  )}
             </p>
             <div className="mt-6 grid grid-cols-4 gap-3">
               {[...list, ...(gift ? [gift] : [])].map((p) => (

@@ -8,7 +8,7 @@ import { essentialPct, essentialProducts } from "@/lib/offers";
 /** Compact promo card linking to /routine. Hidden when the bundle is disabled. */
 export default function BundleTeaser({ products: all, settings, lang, kind = "full" }: { products: Product[]; settings: Settings; lang: Lang; kind?: "full" | "essential" }) {
   const essential = kind === "essential";
-  const products = essential ? essentialProducts(all) : all;
+  const products = essential ? essentialProducts(all) : all.filter((p) => p.stock > 0);
   if (essential ? !settings.bundle2_enabled || products.length < 3 : !settings.bundle_enabled || products.length < 2) return null;
   const pct = essential ? essentialPct(settings) : Math.max(0, Math.min(50, Number(settings.bundle_discount_pct) || 0));
   const total = products.reduce((s, p) => s + lineTotal(p, 1, pct), 0);

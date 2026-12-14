@@ -5,7 +5,7 @@ import { lineTotal } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/cities";
 import type { OrderItem } from "@/lib/types";
 import { notifyNewOrder } from "@/lib/notify";
-import { ESSENTIAL_SLUGS, giftProduct } from "@/lib/offers";
+import { essentialSlugs, giftProduct } from "@/lib/offers";
 import { PICKUP, discountLines } from "@/lib/pickup";
 
 export const dynamic = "force-dynamic";
@@ -51,9 +51,9 @@ export async function POST(req: Request) {
       : 0;
   let gift: Awaited<ReturnType<typeof giftProduct>> = null;
   if (essential) {
-    // "Pack Essentiel": serum + night cream + mask at the Essentiel discount, plus a free gift product (all computed here)
+    // "Pack Essentiel": serum + night cream (or its substitute) + mask at the Essentiel discount, plus a free gift product (all computed here)
     const all = await getProducts();
-    for (const slug of ESSENTIAL_SLUGS) {
+    for (const slug of essentialSlugs(all)) {
       const p = all.find((x) => x.slug === slug);
       if (!p || p.stock < 1) return bad(lang === "ar" ? "العرض غير متوفر حالياً." : "Offre indisponible pour le moment.");
       wanted.set(p.id, 1);
