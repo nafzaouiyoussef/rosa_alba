@@ -52,7 +52,7 @@ export default async function EssentialPackPage() {
         <div className="container-x grid gap-8 py-8 lg:grid-cols-2 lg:gap-12 lg:py-14">
           <div>
             <div className="mb-5">
-              <VideoCircle preview="/video/pack-preview.mp4" full="/video/pack-demo.mp4" poster="/video/pack-poster.jpg" />
+              <VideoCircle live="/video/pack-live.mp4" full="/video/pack-demo.mp4" poster="/video/pack-poster.jpg" />
             </div>
             <span className="inline-block rounded-full bg-gold px-3 py-1 text-xs font-bold uppercase tracking-widest text-ink">
               {tr(lang, `Pack -${pct}%${gift ? " + cadeau" : ""}`, `باقة -${pct}%${gift ? " + هدية" : ""}`)}
