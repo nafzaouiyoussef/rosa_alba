@@ -25,9 +25,6 @@ export default function PackStickyBar({ price, targetId = "order" }: { price: st
     return () => io.disconnect();
   }, [targetId]);
 
-  return () => io.disconnect();
-  }, [targetId]);
-
   return (
     <div
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 px-4 py-3 backdrop-blur transition-transform duration-200 lg:hidden ${
