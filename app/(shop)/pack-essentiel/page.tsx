@@ -6,6 +6,9 @@ import { pick, tr } from "@/lib/tr";
 import { faqs } from "@/lib/content";
 import { SUBSTITUTE_SLUG, essentialPct, essentialProducts, giftProduct } from "@/lib/offers";
 import BundleOrderBox from "@/components/BundleOrderBox";
+import VideoCircle from "@/components/VideoCircle";
+import PackStickyBar from "@/components/PackStickyBar";
+import { fmt, lineTotal } from "@/lib/pricing";
 import ProductImage from "@/components/ProductImage";
 import FaqList from "@/components/FaqList";
 import Reviews from "@/components/Reviews";
@@ -23,6 +26,7 @@ export default async function EssentialPackPage() {
   const list = essentialProducts(products);
   const gift = giftProduct(products, settings);
   const pct = essentialPct(settings);
+  const packTotal = list.reduce((sum, p) => sum + lineTotal(p, 1, pct), 0);
 
   if (!settings.bundle2_enabled || list.length < 3) {
     return (
@@ -47,6 +51,9 @@ export default async function EssentialPackPage() {
       <section className="bg-gradient-to-b from-brand-50 to-cream">
         <div className="container-x grid gap-8 py-8 lg:grid-cols-2 lg:gap-12 lg:py-14">
           <div>
+            <div className="mb-5">
+              <VideoCircle preview="/video/pack-preview.mp4" full="/video/pack-demo.mp4" poster="/video/pack-poster.jpg" />
+            </div>
             <span className="inline-block rounded-full bg-gold px-3 py-1 text-xs font-bold uppercase tracking-widest text-ink">
               {tr(lang, `Pack -${pct}%${gift ? " + cadeau" : ""}`, `باقة -${pct}%${gift ? " + هدية" : ""}`)}
             </span>
@@ -93,6 +100,8 @@ export default async function EssentialPackPage() {
           <div><BundleOrderBox kind="essential" products={products} settings={settings} /></div>
         </div>
       </section>
+
+      <PackStickyBar price={fmt(packTotal, lang)} />
 
       <Reviews reviews={reviews} lang={lang} />
 
