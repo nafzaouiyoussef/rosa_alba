@@ -90,8 +90,12 @@ export default async function EssentialPackPage() {
                 </li>
               ))}
             </ol>
+            <p className="mt-6 text-sm text-ink/65">
+              {tr(lang, "Un seul soin vous intéresse ? ", "تريدين منتجاً واحداً فقط؟ ")}
+              <a href="#single" className="font-semibold text-brand-700 underline">{tr(lang, "Voir les produits à l'unité", "شاهدي المنتجات بشكل فردي")}</a>
+            </p>
             {settings.bundle_enabled && (
-              <p className="mt-6 text-sm text-ink/65">
+              <p className="mt-3 text-sm text-ink/65">
                 {tr(lang, "Envie de tout ? ", "تريدين كل المنتجات؟ ")}
                 <Link href="/routine" className="font-semibold text-brand-700 underline">{tr(lang, "Voir la routine complète", "شاهدي الروتين الكامل")}</Link>
               </p>
@@ -102,6 +106,40 @@ export default async function EssentialPackPage() {
       </section>
 
       <PackStickyBar price={fmt(packTotal, lang)} />
+
+      <section id="single" className="section scroll-mt-20">
+        <div className="container-x">
+          <h2 className="h-section text-center">{tr(lang, "Vous ne voulez qu'un seul soin ?", "تريدين منتجاً واحداً فقط؟")}</h2>
+          <p className="mx-auto mt-2 max-w-xl text-center text-ink/65">
+            {tr(
+              lang,
+              "Pas de problème : commandez le produit seul, livraison gratuite et paiement à la livraison.",
+              "لا مشكل: اطلبي المنتج لوحده، التوصيل مجاني والدفع عند الاستلام."
+            )}
+          </p>
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {products.map((p) => (
+              <Link key={p.id} href={`/products/${p.slug}#order`} className="card group block overflow-hidden p-2">
+                <div className="aspect-[4/5] overflow-hidden rounded-[1.1rem] bg-brand-50">
+                  <ProductImage product={p} lang={lang} />
+                </div>
+                <div className="px-2 pb-2 pt-3">
+                  <div className="text-sm font-semibold leading-tight">{pick(p, "name", lang) as string}</div>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <span className="font-bold">{fmt(Number(p.price), lang)}</span>
+                    <span className={`text-xs font-semibold ${p.stock > 0 ? "text-brand-700" : "text-ink/50"}`}>
+                      {p.stock > 0 ? tr(lang, "Commander →", "اطلبي ←") : tr(lang, "Rupture de stock", "غير متوفر")}
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-6 text-center text-sm">
+            <Link href="/#produits" className="font-semibold text-brand-700 underline">{tr(lang, "Voir tous les produits", "شاهدي جميع المنتجات")}</Link>
+          </p>
+        </div>
+      </section>
 
       <Reviews reviews={reviews} lang={lang} />
 

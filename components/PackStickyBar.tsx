@@ -10,11 +10,22 @@ export default function PackStickyBar({ price, targetId = "order" }: { price: st
   const [formVisible, setFormVisible] = useState(false);
 
   useEffect(() => {
-    const el = document.getElementById(targetId);
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setFormVisible(e.isIntersecting), { threshold: 0.15 });
-    io.observe(el);
+    // hidden while the order form, or the "single product" list, is on screen
+    const els = [targetId, "single"].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (!els.length || typeof IntersectionObserver === "undefined") return;
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+        setFormVisible(seen.size > 0);
+      },
+      { threshold: 0.15 }
+    );
+    els.forEach((el) => io.observe(el));
     return () => io.disconnect();
+  }, [targetId]);
+
+  return () => io.disconnect();
   }, [targetId]);
 
   return (
