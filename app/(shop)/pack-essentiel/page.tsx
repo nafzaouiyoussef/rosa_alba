@@ -4,11 +4,11 @@ import { getProducts, getReviews, getSettings } from "@/lib/data";
 import { getLang } from "@/lib/lang";
 import { pick, tr } from "@/lib/tr";
 import { faqs } from "@/lib/content";
-import { SUBSTITUTE_SLUG, essentialPct, essentialProducts, giftProduct } from "@/lib/offers";
+import { SUBSTITUTE_SLUG, essentialPrice, essentialProducts, giftProduct } from "@/lib/offers";
 import BundleOrderBox from "@/components/BundleOrderBox";
 import VideoCircle from "@/components/VideoCircle";
 import PackStickyBar from "@/components/PackStickyBar";
-import { fmt, lineTotal } from "@/lib/pricing";
+import { fmt } from "@/lib/pricing";
 import ProductImage from "@/components/ProductImage";
 import FaqList from "@/components/FaqList";
 import Reviews from "@/components/Reviews";
@@ -25,8 +25,7 @@ export default async function EssentialPackPage() {
   const [products, settings, reviews] = await Promise.all([getProducts(), getSettings(), getReviews()]);
   const list = essentialProducts(products);
   const gift = giftProduct(products, settings);
-  const pct = essentialPct(settings);
-  const packTotal = list.reduce((sum, p) => sum + lineTotal(p, 1, pct), 0);
+  const { total: packTotal, pct } = essentialPrice(list, settings);
 
   if (!settings.bundle2_enabled || list.length < 3) {
     return (

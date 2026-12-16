@@ -6,17 +6,19 @@ import { pick, tr } from "@/lib/tr";
 import { useLang } from "./Providers";
 import OrderForm from "./OrderForm";
 import ProductImage from "./ProductImage";
-import { essentialPct, essentialProducts, giftProduct } from "@/lib/offers";
+import { essentialPrice, essentialProducts, giftProduct } from "@/lib/offers";
 
 /** "Routine complète" pack: every in-stock product at the bundle discount, ordered with the same COD form. */
 export default function BundleOrderBox({ products, settings, kind = "full" }: { products: Product[]; settings: Settings; kind?: "full" | "essential" }) {
   const lang = useLang();
   const essential = kind === "essential";
-  const pct = essential ? essentialPct(settings) : Math.max(0, Math.min(50, Number(settings.bundle_discount_pct) || 0));
   const list = essential ? essentialProducts(products) : products.filter((p) => p.stock > 0);
   const gift = essential ? giftProduct(products, settings) : null;
+  const routinePct = Math.max(0, Math.min(50, Number(settings.bundle_discount_pct) || 0));
+  const pack = essential ? essentialPrice(list, settings) : null;
   const full = list.reduce((s, p) => s + Number(p.price), 0);
-  const total = list.reduce((s, p) => s + lineTotal(p, 1, pct), 0);
+  const pct = pack ? pack.pct : routinePct;
+  const total = pack ? pack.total : list.reduce((s, p) => s + lineTotal(p, 1, routinePct), 0);
 
   return (
     <div id="order" className="card scroll-mt-24 p-5 sm:p-6">

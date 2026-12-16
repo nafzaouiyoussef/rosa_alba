@@ -5,7 +5,7 @@ import { lineTotal } from "@/lib/pricing";
 import { normalizePhone } from "@/lib/cities";
 import type { OrderItem } from "@/lib/types";
 import { notifyNewOrder } from "@/lib/notify";
-import { essentialSlugs, giftProduct } from "@/lib/offers";
+import { essentialLineTotals, essentialProducts, essentialSlugs, giftProduct } from "@/lib/offers";
 import { PICKUP, discountLines } from "@/lib/pickup";
 
 export const dynamic = "force-dynamic";
@@ -75,6 +75,12 @@ export async function POST(req: Request) {
 
   const products = await getProductsByIds([...wanted.keys()]);
   let items: OrderItem[] = [];
+  // pack lines are priced together so that they add up to the pack price
+  const packLines = new Map<string, number>();
+  if (essential) {
+    const list = essentialProducts(await getProducts());
+    essentialLineTotals(list, settings).forEach((v, i) => packLines.set(list[i].id, v));
+  }
   for (const [id, qty] of wanted) {
     const p = products.find((x) => x.id === id);
     if (!p || !p.is_active) return bad(lang === "ar" ? "منتج غير متوفر." : "Produit indisponible.");
@@ -84,7 +90,7 @@ export async function POST(req: Request) {
       );
     }
     const isGift = !!gift && p.id === gift.id;
-    const total = isGift ? 0 : lineTotal(p, qty, bundlePct);
+    const total = isGift ? 0 : packLines.get(p.id) ?? lineTotal(p, qty, bundlePct);
     items.push({
       product_id: p.id,
       slug: p.slug,
